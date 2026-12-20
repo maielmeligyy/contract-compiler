@@ -1,0 +1,29 @@
+{
+  "title": "Student tenancy (illustrative, not a real contract)",
+  "variables": ["months_remaining", "monthly_rent_p", "notice_months", "leaves_early", "deposit_p"],
+  "clauses": [
+    {
+      "id": "4.1",
+      "text": "Early departure: rent for up to two remaining months",
+      "when": "leaves_early",
+      "charge_p": "monthly_rent_p * min(months_remaining, 2)"
+    },
+    {
+      "id": "4.2",
+      "text": "Short notice surcharge: £150 if notice is under two months",
+      "when": "leaves_early and notice_months < 2",
+      "charge_p": "15000"
+    },
+    {
+      "id": "4.3",
+      "text": "Notice of two months or more: early departure is free",
+      "when": "leaves_early and notice_months >= 2",
+      "charge_p": "0"
+    },
+    {
+      "id": "9.1",
+      "text": "Deposit held against damage; no deduction is modelled here",
+      "when": "deposit_p > 0"
+    }
+  ]
+}
