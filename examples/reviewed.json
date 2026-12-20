@@ -1,0 +1,23 @@
+{
+  "title": "terms",
+  "imported_from": "terms.txt",
+  "variables": {"extra_seats": "count"},
+  "clauses": [
+    {
+      "id": "1",
+      "source": "line 1",
+      "text": "1. Each additional seat costs £5 this month.",
+      "reviewed": true,
+      "when": "extra_seats > 0",
+      "charge_p": "500 * extra_seats"
+    },
+    {
+      "id": "2",
+      "source": "line 2",
+      "text": "2. Fees are billed monthly.",
+      "reviewed": true,
+      "when": "True",
+      "charge_p": null
+    }
+  ]
+}

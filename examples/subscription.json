@@ -1,0 +1,30 @@
+{
+  "title": "Illustrative annual software subscription",
+  "variables": {
+    "cancels": "bool",
+    "days_since_signup": "count",
+    "months_remaining": "count",
+    "monthly_fee_p": "count",
+    "extra_seats": "count"
+  },
+  "clauses": [
+    {
+      "id": "2.1",
+      "text": "Cancellation within the first 14 days (days 0 to 13) has no exit fee.",
+      "when": "cancels and days_since_signup < 14",
+      "charge_p": "0"
+    },
+    {
+      "id": "2.2",
+      "text": "From day 14 the exit fee is half the remaining monthly fees, capped at three monthly fees.",
+      "when": "cancels and days_since_signup >= 14",
+      "charge_p": "monthly_fee_p * min(months_remaining, 6) / 2"
+    },
+    {
+      "id": "3.1",
+      "text": "Each extra seat used this month costs £5 even on cancellation.",
+      "when": "extra_seats > 0",
+      "charge_p": "500 * extra_seats"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Contract Compiler · Mai Elmeligy</title>
+<style>
+:root{color-scheme:dark;--ink:#ecf8f7;--teal:#86f0cd;--muted:#afc5cd}
+*{box-sizing:border-box}body{margin:0;background:#09151d;color:var(--ink);font:1rem/1.55 system-ui,sans-serif}main{width:min(94%,1080px);margin:0 auto;padding:4vh 2vw}header,.line{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap}header{padding-bottom:1rem;border-bottom:1px solid #29434d}header span,small{font: .875rem/1.6 monospace;letter-spacing:.08em;color:var(--teal)}a{color:var(--teal);text-underline-offset:5px}h1{font-size:clamp(2rem,6vw,4rem);letter-spacing:-.06em;line-height:1.05;margin:2.5rem 0 1rem}h2{font-size:1.3rem;margin:.4rem 0}p{max-width:70ch;color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(260px,2fr) minmax(0,3fr);gap:1rem;margin:2rem 0}form,article{padding:clamp(1rem,3vw,2rem);background:#10232c;border:1px solid #2a444f;border-radius:20px}article{background:linear-gradient(135deg,#102832,#0e1d26)}input,select,button{background:#07161e;border:1px solid #3b5662;border-radius:8px;padding:.7rem;color:inherit;font:inherit;display:block;width:100%;margin:.3rem 0 1rem}button{cursor:pointer;background:var(--teal);color:#052324;font-weight:700;margin-bottom:0}input[type=checkbox]{display:inline;width:auto;margin-right:.65rem}input[type=range]{accent-color:var(--teal)}strong{color:var(--teal)}output{display:block;font-size:clamp(1.8rem,4vw,3rem);color:var(--teal);letter-spacing:-.05em;font-weight:650}table{width:100%;text-align:left;border-collapse:collapse}th,td{padding:.6rem .3rem;border-bottom:1px solid #2a4550;font-size:.95rem}progress{accent-color:var(--teal);width:100%;height:1.1rem;margin:.4rem 0 .9rem}summary{cursor:pointer;color:var(--teal)}[hidden]{display:none!important}@media(max-width:720px){.layout{grid-template-columns:1fr}th,td{font-size:.875rem}}
+</style></head>
+<body><main><header><span>MAI ELMELIGY / APPLIED AI</span><a href="https://github.com/maielmeligyy/contract-compiler">Source &amp; methods</a></header>
+<h1>Contract Compiler</h1><p>Change a cancellation scenario to see which example clauses apply and how much each contributes.</p>
+<div class="layout"><form><label>Example contract<select name="kind"><option value="home">Student tenancy</option><option value="service">Software subscription</option></select></label><label>Monthly fee (£)<input type="number" required min="0" max="1000000" step=".01" name="price" value="600"></label><label>Months remaining<input type="number" name="months" min="0" max="1200" value="5" required></label><label id="notice">Notice in months<input type="number" min="0" max="1200" name="noticeMonths" required value="1"></label><div id="service" hidden><label>Days since signup<input type="number" min="0" max="50000" name="days" value="14" required></label><label>Extra seats<input type="number" min="0" max="10000" name="seats" value="2" required></label></div><label><input name="cancelled" type="checkbox" checked>Cancel early</label><button>Calculate charges</button></form><article aria-live="polite" id="result"></article></div>
+<p>Illustrative examples only. This calculator mirrors two checked Python rule sets. The repository includes document import and a human review step. It does not provide legal advice.</p></main>
+<script>
+const form=document.querySelector('form')
+const result=document.querySelector('#result')
+
+const fields=form.elements
+const money=pence=>(pence/100).toLocaleString('en-GB',{style:'currency',currency:'GBP'})
+function render(){
+  const home=fields.kind.value==='home'
+  document.getElementById('service').hidden=home
+  document.getElementById('notice').hidden=!home
+  for(const input of [fields.days,fields.seats])input.disabled=home
+  fields.noticeMonths.disabled=!home
+  if(!form.checkValidity()){result.textContent='Check the highlighted inputs.';return}
+  const fee=Math.round(Number(fields.price.value)*100)
+  const months=Number(fields.months.value)
+  const charges=[]
+  if(fields.cancelled.checked){
+    if(home){
+      charges.push(['4.1 · Up to two months of rent',fee*Math.min(2,months)])
+      charges.push(+fields.noticeMonths.value<2?['4.2 · Short notice',15000]:['4.3 · Sufficient notice',0])
+    }else if(+fields.days.value<14)charges.push(['2.1 · Within cancellation period',0])
+    else{
+      const twice=fee*Math.min(months,6)
+      charges.push(['2.2 · Half of up to six monthly fees',Math.floor(twice/2)+(twice%4===3?1:0)])
+    }
+  }
+  if(!home&&+fields.seats.value)charges.push(['3.1 · Additional seats',500*fields.seats.value])
+  result.innerHTML='<small>ILLUSTRATIVE QUOTE</small><output>'+money(charges.reduce((sum,row)=>sum+row[1],0))+'</output><h2>Clause trace</h2>'+
+    (charges.map(([label,amount])=>'<p class="line">'+label+'<strong>'+money(amount)+'</strong></p>').join('')||'<p>No charge applies.</p>')+
+    '<p>'+(home?'Deposits and damages are outside this calculation.':'The fee changes on day 14. Half pennies round to the nearest even penny.')+'</p>'
+}
+form.addEventListener('input',render)
+form.addEventListener('submit',event=>{event.preventDefault();render()})
+render()
+</script></body></html>

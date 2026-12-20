@@ -1,6 +1,12 @@
 {
   "title": "Student tenancy (illustrative, not a real contract)",
-  "variables": ["months_remaining", "monthly_rent_p", "notice_months", "leaves_early", "deposit_p"],
+  "variables": {
+    "months_remaining": "count",
+    "monthly_rent_p": "count",
+    "notice_months": "count",
+    "leaves_early": "bool",
+    "deposit_p": "count"
+  },
   "clauses": [
     {
       "id": "4.1",
@@ -16,7 +22,7 @@
     },
     {
       "id": "4.3",
-      "text": "Notice of two months or more: early departure is free",
+      "text": "Notice of two months or more: no short notice surcharge",
       "when": "leaves_early and notice_months >= 2",
       "charge_p": "0"
     },
